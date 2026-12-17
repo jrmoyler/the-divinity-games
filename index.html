@@ -8,16 +8,32 @@
 <meta name="description" content="Ten champions. Five trials. Compete for the Universal Heart Throne in this solo and local multiplayer pixel arcade.">
 <link rel="preload" as="image" href="assets/throne.webp">
 <link rel="preload" as="image" href="assets/logo.webp">
-<link rel="icon" href="assets/heart.webp">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/heart-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/heart-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Divinity">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="style.css">
 </head>
 <body><div id="scene"></div><div id="dust"></div>
-<header><button id="back" hidden>‹ Back</button><div><button aria-label="Toggle sound" id="sound">Sound on</button><button id="expand" aria-label="Fullscreen">⛶</button></div></header>
-<main id="ui"><div class="loading">Opening the court…</div></main>
+<header><button id="install"><img src="/assets/icons/heart-180.png" alt=""><span>Install</span></button><button id="back" hidden>‹ Back</button><div><button aria-label="Toggle sound" id="sound">Sound on</button><button id="expand" aria-label="Fullscreen">⛶</button></div></header>
+<main id="ui"><div class="loading"><img src="/assets/icons/heart-180.png" alt=""><span>Opening the court…</span><progress max="1" value="0" aria-label="Loading game artwork"></progress></div></main>
 <section id="play" hidden>
 <div id="bar"><strong></strong><button id="pause">Ⅱ Pause</button></div>
 <canvas id="field" width="960" height="540" aria-label="Arcade game"></canvas>
 <div id="pads"></div><div id="keys"></div>
 </section>
 <dialog id="modal"></dialog>
+<dialog id="appInfo" aria-labelledby="installTitle">
+  <img src="/assets/icons/heart-180.png" width="82" height="82" alt="">
+  <h1 id="installTitle">Install Divinity</h1>
+  <div id="installSteps"></div>
+  <p id="offline" role="status"></p>
+  <button id="accept" class="primary" hidden>Install</button>
+  <button id="apply" class="primary" hidden>Update game</button>
+  <button id="dismiss">Done</button>
+</dialog>
+<script type="module" src="install.js"></script>
 <script type="module" src="game.js"></script></body></html>

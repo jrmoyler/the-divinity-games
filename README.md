@@ -33,3 +33,15 @@ Use Node.js 22 or newer. There are no runtime packages, external services or key
 The browser loads ES modules and local artwork over HTTP. Vercel uses the static build from vercel.json. The roster and animation mapping live in court.js. Game logic uses a fixed 60 Hz step. Each module under games/ exposes the same update, draw and result contract. The soundtrack and effects use Web Audio.
 
 The art is original fantasy pixel art derived from user-supplied references. Source photographs are excluded. Font licenses accompany the three local fonts in assets/.
+
+## Add the game to your home screen
+
+Open the game online and choose **Install** on the title screen. Use the browser prompt when offered. On iPhone or iPad, open the game in Safari and choose **Share → Add to Home Screen**. Enable **Open as Web App** if shown, then tap **Add**. Launch **Divinity** from its crowned-heart icon. Browsers that support app shortcuts can open Story mode, Quick play or Two players directly.
+
+Before going offline, open **App info** in the installed game and wait for **All five trials are ready offline**. The first visit downloads about 8 MB. Browsers may clear cached files when storage is low. Saves, sound settings and trophies stay in local browser storage. A home-screen app, a preview URL and the production site may each have separate saves. Clearing site data removes progress.
+
+An available release changes the title button to **Update**. Choose **Update game** to reload that window, or close all game windows and reopen. Updating leaves local progress intact.
+
+## Offline build
+
+Use HTTPS or localhost for service workers. Serve `dist/` at the site root. The build writes `sw.js` from `worker.js`, the sorted resource list and a content hash. A release can take over only after its files have downloaded successfully. Run `npm run build` after edits, then refresh the preview and apply any waiting update.

@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "The Divinity Games",
+  "short_name": "Divinity",
+  "description": "Ten champions and five trials for the Universal Heart Throne. Play solo or share a screen with a friend.",
+  "categories": ["games", "entertainment"],
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#150b2e",
+  "background_color": "#150b2e",
+  "icons": [
+    { "src": "/assets/icons/heart-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/heart-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Story mode", "url": "/?play=story" },
+    { "name": "Quick play", "url": "/?play=solo" },
+    { "name": "Two players", "url": "/?play=duo" }
+  ]
+}

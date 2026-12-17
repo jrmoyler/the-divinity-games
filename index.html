@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#150b2e">
+<title>The Divinity Games</title>
+<meta name="description" content="Ten champions. Five trials. Compete for the Universal Heart Throne in this solo and local multiplayer pixel arcade.">
+<link rel="preload" as="image" href="assets/throne.webp">
+<link rel="preload" as="image" href="assets/logo.webp">
+<link rel="icon" href="assets/heart.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body><div id="scene"></div><div id="dust"></div>
+<header><button id="back" hidden>‹ Back</button><div><button aria-label="Toggle sound" id="sound">Sound on</button><button id="expand" aria-label="Fullscreen">⛶</button></div></header>
+<main id="ui"><div class="loading">Opening the court…</div></main>
+<section id="play" hidden>
+<div id="bar"><strong></strong><button id="pause">Ⅱ Pause</button></div>
+<canvas id="field" width="960" height="540" aria-label="Arcade game"></canvas>
+<div id="pads"></div><div id="keys"></div>
+</section>
+<dialog id="modal"></dialog>
+<script type="module" src="game.js"></script></body></html>

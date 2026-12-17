@@ -18,13 +18,15 @@ export const modes=[
  ['olympics','Star Games','Three sporting events',3,'Glory','The whole court is watching. Two medals will decide who takes the throne.']
 ].map(([id,name,type,bg,seal,line])=>({id,name,type,bg,seal,line}))
 export const art={}
-export async function load(){
+export async function load(report=()=>{}){
+ let loaded=0
  const urls=['throne','logo',...heroes.flatMap(h=>['h'+h.id,'m'+h.id]),...modes.map(m=>'stage'+m.bg)]
  await Promise.all(urls.map(async key=>{
   const img=new Image()
   img.src='assets/'+key+'.webp'
   await img.decode()
   art[key]=img
+  report(++loaded/urls.length)
  }))
 }
 const cycles={idle:[0,0,1,0],run:[2,3,2,4],guard:[5],jump:[4],hit:[6],ko:[7],win:[14,15,15],punch:[8,9],kick:[10,11],special:[12,13]}

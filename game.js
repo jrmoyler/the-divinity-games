@@ -9,7 +9,16 @@ const games=[fight,platform,dungeon,puzzle,olympics]
 const $=s=>document.querySelector(s), ui=$('#ui'), play=$('#play'), field=$('#field'), ctx=field.getContext('2d'),modal=$('#modal')
 const storeKey='divinity-court-v1'
 let profile={level:1,wins:[0,0,0,0,0],crowns:[],save:null,muted:false}
-try{Object.assign(profile,JSON.parse(localStorage.getItem(storeKey)))}catch{}
+// Preserve valid progress even if an older or interrupted save is missing fields.
+try{
+ const data=JSON.parse(localStorage.getItem(storeKey)) || {}
+ const index=(n,max)=>Number.isInteger(n)&&n>=0&&n<max
+ if(index(data.level,3))profile.level=data.level
+ if(Array.isArray(data.wins))profile.wins=profile.wins.map((_,i)=>index(data.wins[i],Number.MAX_SAFE_INTEGER)?data.wins[i]:0)
+ if(Array.isArray(data.crowns))profile.crowns=[...new Set(data.crowns.filter(id=>index(id,heroes.length)))]
+ if(index(data.save?.id,heroes.length)&&index(data.save.mode,modes.length)&&index(data.save.level,3))profile.save=data.save
+ profile.muted=data.muted===true
+}catch{}
 function save(){try{localStorage.setItem(storeKey,JSON.stringify(profile))}catch{}}
 let mode=0,picks=[0,3],flow='story',view='',goBack,live,paused=false,pending,started=0
 const cpu=()=>flow!=='duo',story=()=>flow==='story',hero=i=>heroes[picks[i]]
@@ -35,7 +44,7 @@ function screen(id,html,handlers,back,bg='throne'){
  music.pause(false);music.setMusic(id==='home'?'title':id==='win'?'victory':'story')
 }
 function toggleSound(){profile.muted=!profile.muted;save();soundState()}
-function soundState(){music.mute(profile.muted);$('#sound').textContent=profile.muted?'Sound off':'Sound on'}
+function soundState(){music.mute(profile.muted);$('#sound').setAttribute('aria-pressed',String(!profile.muted));$('#sound').textContent=profile.muted?'Sound off':'Sound on'}
 soundState()
 document.addEventListener('pointerdown',music.unlock,{capture:true})
 $('#sound').onclick=toggleSound
@@ -185,6 +194,7 @@ $('#pause').onclick=pause
 const map=[['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']]
 function key(e,down){
  if(down&&!e.repeat)music.unlock()
+ if($('#appInfo').open)return
  if(e.code==='Escape'&&down&&!e.repeat){e.preventDefault();if(live)paused?unpause():pause();else goBack?.();return}
  if(paused)return
  if(!live){
@@ -205,7 +215,9 @@ function key(e,down){
  }
 }
 window.onkeydown=e=>key(e,true);window.onkeyup=e=>key(e,false)
+document.addEventListener('contextmenu',e=>{if(live&&!paused)e.preventDefault()})
 window.onblur=()=>{clear();pause()}
+window.addEventListener('pagehide',()=>{clear();pause()})
 document.onvisibilitychange=()=>{if(document.hidden)pause()}
 const touches=new Map()
 function padTouch(e){
@@ -224,6 +236,10 @@ function padTouch(e){
   let [i,...k]=target.dataset.ctrl;press(i,k.join(''));target.classList.add('held')
  }
 }
+// A system gesture or app switch may cancel a finger without a pointerup.
+$('#pads').addEventListener('lostpointercapture',e=>{
+ if(touches.has(e.pointerId))padTouch(e)
+})
 for(const type of ['pointerdown','pointermove','pointerup','pointercancel']){
  $('#pads').addEventListener(type,padTouch)
  field.addEventListener(type,e=>{
@@ -233,7 +249,8 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel']){
   live.pointer?.((e.clientX-r.left)*960/r.width,(e.clientY-r.top)*540/r.height,type==='pointercancel'?'up':type.slice(7))
  })
 }
-let prev=0,dt=0
+let prev=0,dt=0,lastMenuFrame=-Infinity
+const reduced=matchMedia("(prefers-reduced-motion: reduce)")
 function tick(now){
  let elapsed=Math.min(.1,(now-prev)/1000);prev=now
  if(live&&!paused){
@@ -243,15 +260,26 @@ function tick(now){
   }
   ctx.save();live.draw();ctx.restore()
   if(pending)result(...pending)
- }else if(!live){
+ }else if(!live&&now-lastMenuFrame>45){
+  lastMenuFrame=now
   const age=now-started
   for(let d of dolls){
    let c=d.getContext('2d'),p=d.dataset.pose
    c.clearRect(0,0,360,360);c.imageSmoothingEnabled=false
-   let pose=p==='show'?(age%4500<900?'special':'idle'):p
-   render(c,heroes[d.dataset.id],180,318,273,+d.dataset.face,pose,p==='win'?1:p==='show'&&pose==='special'?age%4500/900:undefined)
+   let pose=reduced.matches&&p!=='win'?'idle':p==='show'?(age%4500<900?'special':'idle'):p
+   render(c,heroes[d.dataset.id],180,318,273,+d.dataset.face,pose,p==='win'?1:reduced.matches?0:p==='show'&&pose==='special'?age%4500/900:undefined)
   }
  }
  requestAnimationFrame(tick)
 }
-load().then(()=>{home();requestAnimationFrame(tick)}).catch(e=>{console.error(e);ui.innerHTML='<button onclick="location.reload()">Retry loading the court</button>'})
+load(progress=>{ $('.loading progress').value=progress }).then(()=>{
+ home()
+ const url=new URL(location.href)
+ const shortcut=url.searchParams.get('play')
+ if(['story','solo','duo'].includes(shortcut)){
+  url.searchParams.delete('play')
+  history.replaceState(null,'',url)
+  actions[shortcut]()
+ }
+ requestAnimationFrame(tick)
+}).catch(e=>{console.error(e);ui.innerHTML='<button onclick="location.reload()">Retry loading the court</button>'})
